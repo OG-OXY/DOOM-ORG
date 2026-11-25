@@ -1,7 +1,12 @@
+:PROPERTIES:
+:ID:       a78648ad-f04e-4ea6-af7c-fa6d1a10e22e
+:END:
+#+title: Anvil: Hacking a Rust WM From Scratch
+#+filetags:  :anvil:WM:smithay:rust:compositor:window_manager:programming:code:coding:
 No, including =smithay= as a dependency in your =Cargo.toml= only gives
 you access to Smithay's *library crates* (the API building blocks like
 =smithay::backend=, =smithay::wayland=, etc.). It *does not* compile or
-expose =anvil= as an executable or runnable module inside your project.
+expose =anvil= as an executable or run-able module inside your project.
 
 =anvil= lives inside Smithay's git repository under its =anvil/=
 subdirectory as an example crate.
@@ -9,7 +14,7 @@ subdirectory as an example crate.
 Since you are using =devenv.nix=, here are two ways to get =anvil= into
 your workflow instantly without breaking your setup:
 
-*** Option 1: Git Submodule or Subdirectory (Recommended for Hacking)
+*** Option 1: Git Sub-Module or Subdirectory (Recommended for Hacking)
 :PROPERTIES:
 :CUSTOM_ID: option-1-git-submodule-or-subdirectory-recommended-for-hacking
 :END:
@@ -81,7 +86,7 @@ breaking things to see what happens, here is how you launch into
 :END:
 Smithay is not a single executable---it is a toolkit of Rust crates.
 However, the Smithay repository contains a fully working reference
-compositor called =**anvil**=.
+compositor called =anvil=.
 
 =anvil= is to Smithay what a default =config.py= is to Qtile. It is a
 minimal, working Wayland compositor that uses Smithay under the hood for
@@ -115,7 +120,7 @@ rendering.
    - *=drawing.rs= or =render.rs=*: Look at how surfaces and textures
      are rendered to the screen.
 
-*** How to Build "Niri + Hyprland" Step-by-Step
+*** How to Build =Niri + Hyprland= Step-by-Step
 :PROPERTIES:
 :CUSTOM_ID: how-to-build-niri-hyprland-step-by-step
 :END:

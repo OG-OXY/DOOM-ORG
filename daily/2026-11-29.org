@@ -1,0 +1,10 @@
+:PROPERTIES:
+:ID:       6bbbae28-1da8-410b-8555-1a7032f38886
+:END:
+#+title: 2026-11-29
+
+* Sunday, 29 November 2026
+
+** 17:11 Get Dayz and Check out other games :dayz:steam:games:
+
+*** TODO Get Dayz and check out other games & drive space situation, make sure to only put games that need ssd on main nix drive

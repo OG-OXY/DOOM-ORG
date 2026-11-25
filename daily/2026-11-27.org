@@ -1,0 +1,10 @@
+:PROPERTIES:
+:ID:       a978381f-84fd-48ee-bd1c-d0fb2e2b46b1
+:END:
+#+title: 2026-11-27
+
+* Friday, 27 November 2026
+
+** 21:55 Doom Binds and JJUI/Helix Setup :helix:jj:jjui:binds:doom:conflicts:
+*** DONE Need to fix bind conflicts on my new org-roam node and daily find/search functions wiping out other binds in doom's notes/roam which-key menu
+*** DONE Need to set a quit Write-quit-all! bind in helix as well as an instant bind to start helix in jjui so i can integrate helix into jjui instead of trying to integrate jjui with helix.

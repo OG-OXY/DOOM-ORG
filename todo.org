@@ -1,3 +1,1 @@
 * Tasks
-** [ ] Testing Testing
-** [ ] New Tasks Header test

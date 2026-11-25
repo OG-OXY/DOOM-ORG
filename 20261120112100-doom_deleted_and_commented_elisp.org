@@ -1,0 +1,281 @@
+:PROPERTIES:
+:ID:       e65b3c20-5ecd-427d-8c40-760f8ee687a8
+:END:
+#+title: Doom: Deleted And Commented Elisp
+#+filetags: :doom:elisp:commented:disabled:deleted:old:code:
+* Debugging Eldoc (excessive lisp nesting), Nix-Mode lsp! hook Max Eval Depth Hits
+- Bad alphelia after! block to nix-mode was the cause
+#+begin_src elisp
+(defvar my/in-lsp!-hook nil)
+
+(after! nix-mode
+  (advice-add 'lsp! :around
+              (lambda (orig-fn &rest args)
+                (unless my/in-lsp!-hook
+                  (let ((my/in-lsp!-hook t))
+                    (apply orig-fn args))))
+              '((name . my/guard-lsp!))))
+#+end_src
+
+* Org-Capture Templates
+#+begin_src elisp
+;; Original Journal Capture Entry Function (mini-buffers)
+("j" "Journal" plain
+ (function +my/org-journal-find-location)
+ "** %(format-time-string org-journal-time-format)%^{Title}\n%i%?"
+ :jump-to-captured t
+ :immediate-finish nil)
+
+;; Default Notes Capture Entry
+("n" "Personal notes" entry
+ (file+headline +org-capture-notes-file "Inbox")
+ "* %u %?\n%i\n%a"
+ :prepend t)
+#+end_src
+
+* Original Org-Journal Entry Template Function
+#+begin_src elisp
+;;;###autoload
+(defun +my/org-journal-find-location ()
+  "Open today's `org-journal' file in the background without switching windows."
+  (require 'org-journal)
+  (let* ((path (org-journal--get-entry-path))
+         (buf (find-file-noselect path)))
+    (set-buffer buf)
+    (when (= (buffer-size) 0)
+      (insert (format-time-string (concat "* " org-journal-date-format "\n"))))
+    (unless (eq org-journal-file-type 'daily)
+      (org-narrow-to-subtree))
+    (goto-char (point-max))))
+#+end_src
+* Org-Mode
+** my-org-functions.el
+*** V.1
+#+begin_src elisp
+;;; lisp/org/org-functions.el -*- lexical-binding: t; -*-
+;;; Commentary:
+;; Functions For Org Mode
+
+;; Convert Markdown To Org by Region or Buffer.
+;;;###autoload
+(defun +my/org-convert-region-md-to-org (beg end)
+  "Convert Markdown in region BEG..END to Org format using pandoc."
+  (interactive "r")
+  (unless (use-region-p)
+    (user-error "Select a region first"))
+  (unless (executable-find "pandoc")
+    (user-error "Executable 'pandoc' not found in PATH"))
+  (shell-command-on-region
+   beg end
+   "pandoc -f gfm -t org --wrap=none"
+   t t))
+
+;; Org-Journal Entry Capture Template.
+;;;###autoload
+(defun +my/org-journal-open-fullscreen ()
+  "Open today's `org-journal' entry full-screen with a timestamped title."
+  (interactive)
+  (require 'org-journal)
+  (setq +my/org-journal-return-window-config (current-window-configuration))
+  (org-journal-new-entry t)
+  (delete-other-windows)
+  (unless (eq org-journal-file-type 'daily)
+    (org-narrow-to-subtree))
+  (goto-char (point-max))
+  (let* ((title (read-string "Entry Title: "))
+         (time-str (format-time-string org-journal-time-format))
+         (heading (if (string-empty-p (string-trim title))
+                      (format "\n** %s\n" (string-trim time-str))
+                    (format "\n** %s%s\n" time-str title))))
+    (unless (bolp)
+      (insert "\n"))
+    (insert heading)
+    (goto-char (point-max))))
+
+;; Ask What Exactly This Does.
+(defvar +my/org-journal-return-window-config nil
+  "Saved window configuration before jumping full-screen into `org-journal'.")
+
+;; Ask About What This Does Exactly.
+;;;###autoload
+(defun +my/org-journal-finish-and-return ()
+  "Save the current journal buffer and restore the previous window layout."
+  (interactive)
+  (save-buffer)
+  (when (window-configuration-p +my/org-journal-return-window-config)
+    (set-window-configuration +my/org-journal-return-window-config)
+    (setq +my/org-journal-return-window-config nil)))
+
+;; My Org-Roam Node Note Capture Template Function
+;;;###autoload
+(defun +my/org-roam-new-node-target ()
+  "Create a new `org-roam' node file with title and filetags for capture."
+  (require 'org-roam)
+  (let* ((title (read-string "New Roam Node Title: "))
+         (tags-raw (read-string "Filetags (space-separated, e.g. nix functions systemd user): "))
+         (tags-list (split-string (string-trim tags-raw) "[ \t,:]+" t))
+         (filetags-line (if tags-list
+                            (format "#+filetags: :%s:\n" (string-join tags-list ":"))
+                          ""))
+         (slug (org-roam-node-slug (org-roam-node-create :title title)))
+         (filename (expand-file-name
+                    (format "%s-%s.org"
+                            (format-time-string "%Y%m%d%H%M%S")
+                            slug)
+                    org-roam-directory))
+         (id (org-id-new))
+         (buf (find-file-noselect filename)))
+    (make-directory (file-name-directory filename) t)
+    (with-current-buffer buf
+      (setq buffer-read-only nil)
+      (when (= (buffer-size) 0)
+        (insert (format ":PROPERTIES:\n:ID:       %s\n:END:\n#+title: %s\n%s\n"
+                        id title filetags-line)))
+      (goto-char (point-max)))
+    (set-buffer buf)
+    (goto-char (point-max))))
+
+;; Org-Lint Flymake Backend Function and Args.
+(after! (org flymake)
+  (defun my/org-flymake-backend (report-fn &rest _args)
+    "Run `org-lint' in org-mode and report diagnostics to Flymake via REPORT-FN."
+    (when (derived-mode-p 'org-mode)
+      (let* ((issues (org-lint))
+             (diagnostics
+              (cl-loop
+               for item in issues
+               for loc = (car item)
+               for msg = (cadr item)
+               for pos = (if (markerp loc)
+                             (marker-position loc)
+                           (point-min))
+               for clamped-pos = (min (max pos (point-min)) (point-max))
+               for end-pos = (min (1+ clamped-pos) (point-max))
+               collect (flymake-make-diagnostic
+                        (current-buffer)
+                        clamped-pos
+                        end-pos
+                        :warning
+                        (format "%s" msg)))))
+        (funcall report-fn diagnostics))))
+
+  ;; Setup Function:
+  ;; Enables a Hook to add 'my/org-flymake-backend' to 'flymake-diagnostic-functions in Org-Mode Buffers (ie. add-hook 'org-mode-hook #'my/setup-org-flymake (this Function)).
+  (defun my/setup-org-flymake ()
+    "Function to Enable the custom `org-lint' Function Appending to Flymake backends (flymake-diagnostic-functions) in Org buffers."
+    (add-hook 'flymake-diagnostic-functions #'my/org-flymake-backend nil t)
+    (flymake-mode 1))
+  (add-hook 'org-mode-hook #'my/setup-org-flymake))
+
+(provide 'my-org-functions)
+#+end_src
+*** V.2
+** my-org-templates.el
+*** V.1
+#+begin_src elisp
+;;; lisp/org/org-templates.el --- Org Capture Templates -*- lexical-binding: t; -*-
+;;; Commentary:
+;; Org Functions and Templates For the Org Mode
+(require 'my-org-functions)
+
+(defun +my/org-journal-capture-fullscreen ()
+  "Open journal entry full-screen and target the live journal buffer."
+  (+my/org-journal-open-fullscreen)
+  (set-buffer (find-file-noselect (org-journal--get-entry-path))))
+
+(after! org
+  (define-key org-mode-map (kbd "C-c M-p") #'+my/org-convert-region-md-to-org))
+
+(after! org-capture
+  (setq org-capture-templates
+        `(("i" "Inbox" entry
+           (file+headline ,(expand-file-name "inbox.org" org-directory) "Inbox")
+           "* %?\n  %U"
+           :prepend t
+		   :immediate-finish nil)
+          ("t" "Tasks" entry
+           (file+headline +org-capture-todo-file "Tasks")
+           "* [ ] %?\n%i\n%a"
+           :prepend t)
+		  ("n" "New Roam Node" plain
+           (function +my/org-roam-new-node-target)
+           "%i%?"
+           :jump-to-captured t
+           :immediate-finish nil)
+          ("j" "Journal" plain
+           (function +my/org-journal-open-fullscreen)
+           ""
+           :jump-to-captured t
+           :immediate-finish t)
+          ("p" "Templates for projects")
+          ("pt" "Project-local todo" entry
+           (file+headline +org-capture-project-todo-file "Inbox")
+           "* TODO %?\n%i\n%a"
+           :prepend t)
+          ("pn" "Project-local notes" entry
+           (file+headline +org-capture-project-notes-file "Inbox")
+           "* %U %?\n%i\n%a"
+           :prepend t)
+          ("pc" "Project-local changelog" entry
+           (file+headline +org-capture-project-changelog-file "Unreleased")
+           "* %U %?\n%i\n%a"
+           :prepend t)
+          ("o" "Centralized templates for projects")
+          ("ot" "Project todo" entry
+           #'+org-capture-central-project-todo-file
+           "* TODO %?\n %i\n %a"
+           :heading "Tasks"
+           :prepend t)
+          ("on" "Project notes" entry
+           #'+org-capture-central-project-notes-file
+           "* %U %?\n %i\n %a"
+           :heading "Notes"
+           :prepend t)
+          ("oc" "Project changelog" entry
+           #'+org-capture-central-project-changelog-file
+           "* %U %?\n %i\n %a"
+           :heading "Changelog"
+           :prepend t))))
+
+(provide 'my-org-templates)
+#+end_src
+*** V.2
+* Org-Modern
+** Original Org-Modern-Star Setting
+#+begin_src elisp
+org-modern-star 'replace
+org-modern-replace-stars "◉○◉○◉○"
+#+end_src
+* Org-Roam
+** Node Note Capture Template (Original)
+#+begin_src elisp
+;; My Org-Roam Node Note Capture Template Function
+;;;###autoload
+(defun +my/org-roam-new-node-target ()
+  "Create a new `org-roam' node file with title and filetags for capture."
+  (require 'org-roam)
+  (let* ((title (read-string "New Roam Node Title: "))
+         (tags-raw (read-string "Filetags (space-separated, e.g. nix functions systemd user): "))
+         (tags-list (split-string (string-trim tags-raw) "[ \t,:]+" t))
+         (filetags-line (if tags-list
+                            (format "#+filetags: :%s:\n" (string-join tags-list ":"))
+                          ""))
+         (slug (org-roam-node-slug (org-roam-node-create :title title)))
+         (filename (expand-file-name
+                    (format "%s-%s.org"
+                            (format-time-string "%Y%m%d%H%M%S")
+                            slug)
+                    org-roam-directory))
+         (id (org-id-new))
+         (buf (find-file-noselect filename)))
+    (make-directory (file-name-directory filename) t)
+    (with-current-buffer buf
+      (setq buffer-read-only nil)
+      (when (= (buffer-size) 0)
+        (insert (format ":PROPERTIES:\n:ID:       %s\n:END:\n#+title: %s\n%s\n"
+                        id title filetags-line)))
+      (goto-char (point-max)))
+    (set-buffer buf)
+    (goto-char (point-max))))
+#+end_src
+

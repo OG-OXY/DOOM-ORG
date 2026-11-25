@@ -714,6 +714,12 @@ name = "global-dev"
 revision = "1.0"
 
 [profiles.default]
-#GITHUB_TOKEN = { description = "Global GitHub Access token" }
-#GOOGLE_API_KEY = { description = "Google API Key for Aider" }
+GITHUB_TOKEN = { description = "Global GitHub Access token" }
+GOOGLE_API_KEY = { description = "Google API Key for Aider" }
 #+end_src
+* Fish Bind Old Jol JJ Op Log Function
+#+begin_src shell
+${pkgs.jujutsu}/bin/jj op log --no-graph --template 'if(!description.starts_with("snapshot working copy") && !description.starts_with("args: jj log"), id.short() ++ "\t" ++ user ++ "\t" ++ time.start().ago() ++ "\t" ++ description ++ "\n")' -n 100 | ${pkgs.fzf}/bin/fzf --delimiter="\t" --with-nth=2.. --preview '${pkgs.jujutsu}/bin/jj diff --git --at-op {1}' --preview-window=right:65%
+#+end_src
+
+*

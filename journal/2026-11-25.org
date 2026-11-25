@@ -1,0 +1,16 @@
+* Wednesday, 11/25/2026
+** 06:54 Trying to decide if i should keep using this or use org daily.. i should probably use daily with a good template
+*** DONE Decide wether to use this and regular org journal or roam daily
+**** DONE Figure out what to do with roam daily and journal regardless
+- Maybe daily can replace my monolith scratch node and where i paste sources and guides and dump real notes or info.
+- I could use journal to keep track of what im doing and use as a throw away task tracker and general agenda TODO tool.
+- Ya maybe going full org roam might be the best? that way everythings tracked and i can always use org roam refile, and i can just
+  use the same creation template that journal uses, since thats basically the only thing this provides over dailies, but creating
+  a custom org roam daily journal capture template would give all the benefits ids and second brain of org roam,
+  with the same high level and detailed tracking og what i did and said when and a place to pop todos in randomly.
+
+** 01:15 Trying to migrate this template to org roam daily
+- I think it would much benefit me if i just did everything in org roam.
+
+** 01:32 Corfu Error: The Debugging Begins.
+- For some reason it seems to only be happening in this buffer, maybe org journal?..

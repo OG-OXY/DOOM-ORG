@@ -58,12 +58,12 @@ Update your ="j"= template in =lisp/org/my-org-templates.el= so =C-c C-c= closes
 :END:
 1. Save both =.el= files, run your NixOS switch (=nixos-rebuild switch= or =nh os switch=), and restart =doom.service= from Fish:
 
-#+begin_src fish
-systemctl --user restart doom.service
-#+end_src
+    #+begin_src shell
+    systemctl --user restart doom.service
+    #+end_src
 
-- /Verification:/ =systemctl --user is-active doom.service= prints =active=.
+    - /Verification:/ =systemctl --user is-active doom.service= prints =active=.
 
-2. [@2] Trigger =org-capture= -> =j= from any buffer:
+2. Trigger =org-capture= -> =j= from any buffer:
 
-- /Verification:/ Only one title prompt opens, followed by one capture popup over your current buffer, and pressing =C-c C-c= files the entry and returns you straight to your original buffer with no extra windows left open. #+end_src
+    - /Verification:/ Only one title prompt opens, followed by one capture popup over your current buffer, and pressing =C-c C-c= files the entry and returns you straight to your original buffer with no extra windows left open. #+end_src

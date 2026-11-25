@@ -1,0 +1,49 @@
+:PROPERTIES:
+:ID:       b32797bd-598e-4793-82d8-0f447120dbc2
+:END:
+#+title: Doom: using map! to set binds
+#+filetags: :doom:emacs:elisp:org:mode:map!:map:maps:bind:binds:local:leader:prefix:key:keys:configuration:configure:configuring:
+* How to Use Doom's =map!=
+** Binding =SPC m m q=
+- To bind =SPC m m q= in =org-mode-map=, use =:localleader= and include =m= in the key string (or use =:prefix=):
+#+begin_src elisp
+(after! org
+  (map! :map org-mode-map
+        :localleader
+        "m q" #'+my/org-capture-finish-and-return))
+#+end_src
+
+Or with a =which-key= label on =m=:
+#+begin_src elisp
+(after! org
+  (map! :map org-mode-map
+        :localleader
+        (:prefix ("m" . "roam")
+          "q" #'+my/org-capture-finish-and-return)))
+#+end_src
+
+How to apply and check:
+
+1. Save =lisp/org/org-templates.el= and run =doom sync= in Fish.
+
+2. /Verification:/ =doom sync= finishes with exit code =0= and no Lisp errors.
+
+2. [@2] Open an =.org= file and press =SPC h k= then =SPC m m q=.
+
+3. /Verification:/ The help buffer shows =SPC m m q= runs =+my/org-capture-finish-and-return=.
+
+** Extra Example:
+- Binding =Ctrl-c p= and =Ctrl-c q=
+#+begin_src elisp
+(after! org
+  (map! :map org-mode-map
+        "C-c p" #'+my/org-convert-region-md-to-org
+        "C-c q" #'+my/org-capture-finish-and-return))
+#+end_src
+
+* Normal Way: No Use of =map!=
+- Example of binding a key the original or standard/vanilla way
+#+begin_src elisp
+(after! org
+  (define-key org-mode-map (kbd "C-c M-p") #'+my/org-convert-region-md-to-org)
+#+end_src

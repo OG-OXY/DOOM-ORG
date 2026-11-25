@@ -13,7 +13,7 @@
 :END:
 - *=@=* is your live working copy revision and automatically tracks your edits.
 
-- *Bookmarks* (=master=, =exp=) are named pointers to revisions, not moving branches.
+- *Bookmarks* (=master=, =exp=) are pointers to revisions, not moving branches.
 
 - *Immutable commits* cannot be rewritten by default (such as shared/remote history like =exp@origin= or protected heads).
 
@@ -23,29 +23,29 @@
 :PROPERTIES:
 :CUSTOM_ID: what-each-command-actually-does
 :END:
-- **=jj log= / =jj l**=: Shows the commit graph, revisions, parents/children, and bookmarks.
+- =jj log= / =jj l=: Shows the commit graph, revisions, parents/children, and bookmarks.
 
-- **=jj diff= / =jj diff -r <rev>**=: Shows file changes in =@= or a specific revision.
+- =jj diff= / =jj diff -r <rev>=: Shows file changes in =@= or a specific revision.
 
-- *=jj new <target>=*: Creates a new working copy =@= on top of =<target>=.
+- =jj new <target>=: Creates a new working copy =@= on top of =<target>=.
 
-- *=jj new <A> <B>=*: Creates a merge commit with both =<A>= and =<B>= as parents.
+- =jj new <A> <B>=: Creates a merge commit with both =<A>= and =<B>= as parents.
 
-- *=jj rebase -s <source> -d <dest>=*: Moves =<source>= and its descendants (=-s=) onto =<dest>= (=-d=) as their new parent. Fails if rewriting commits marked immutable.
+- =jj rebase -s <source> -d <dest>=: Moves =<source>= and its descendants (=-s=) onto =<dest>= (=-d=) as their new parent. Fails if rewriting commits marked immutable.
 
-- *=jj restore --from <rev> --into @=*: Copies file contents/state from =<rev>= into =@= without rewriting =<rev>=, working even when =<rev>= is immutable.
+- =jj restore --from <rev> --into @=: Copies file contents/state from =<rev>= into =@= without rewriting =<rev>=, working even when =<rev>= is immutable.
 
-- *=jj squash --from <src> --into <dst>=*: Moves/folds file changes from =<src>= into =<dst>= (only works when the affected revisions are mutable).
+- =jj squash --from <src> --into <dst>=: Moves/folds file changes from =<src>= into =<dst>= (only works when the affected revisions are mutable).
 
-- *=jj split=*: Splits one revision into two stacked revisions.
+- =jj split=: Splits one revision into two stacked revisions.
 
-- *=jj describe -m "msg"=*: Sets or updates a revision's description (defaults to =@=).
+- =jj describe -m "msg": Sets or updates a revision's description (defaults to =@=).
 
-- *=jj bookmark set <name> -r <rev>=*: Points =<name>= at =<rev>=. Blocks moving sideways or backwards unless =--allow-backwards= is passed.
+- =jj bookmark set <name> -r <rev>=: Points =<name>= at =<rev>=. Blocks moving sideways or backwards unless using =--allow-backwards=.
 
-- *=jj git push --bookmark <name>=*: Pushes a single named bookmark to the remote.
+- =jj git push --bookmark <name>=: Pushes a single named bookmark to the remote.
 
-- *=jj git push --all= (=jgp=)*: Pushes all tracked bookmarks at once.
+- =jj git push --all= (=jgp=): Pushes all tracked bookmarks at once.
 
 ** Scenarios & Step-by-Step Workflows
 :PROPERTIES:
@@ -58,21 +58,21 @@
 1. Edit files freely in =@=.
 2. Seal and push using your workflow:
 
-#+begin_src shell
-jj describe -m "your summary"
-jj bookmark set master -r @
-jj git push --bookmark master
-#+end_src
+    #+begin_src shell
+    jj describe -m "your summary"
+    jj bookmark set master -r @
+    jj git push --bookmark master
+    #+end_src
 
-- /Verification:/ Run =jj log= and confirm =master= points to =@= with your message set.
+    - /Verification:/ Run =jj log= and confirm =master= points to =@= with your message set.
 
 3. Open a fresh child working copy when ready for the next block of edits:
 
-#+begin_src shell
-jj new @
-#+end_src
+    #+begin_src shell
+    jj new @
+    #+end_src
 
-- /Verification:/ Run =jj log= and confirm =@= sits cleanly on top of your sealed =master= commit.
+    - /Verification:/ Run =jj log= and confirm =@= sits cleanly on top of your sealed =master= commit.
 
 *** Scenario 2: Switch to =exp= Without Pulling =master='s History
 :PROPERTIES:
@@ -80,20 +80,20 @@ jj new @
 :END:
 1. Start a new working copy directly on =exp=:
 
-#+begin_src shell
-jj new exp
-#+end_src
+    #+begin_src shell
+    jj new exp
+    #+end_src
 
-- /Verification:/ Run =jj log= and confirm =@= has a single parent (=exp=) and does not include =master=.
+    - /Verification:/ Run =jj log= and confirm =@= has a single parent (=exp=) and does not include =master=.
 
 2. Edit files in =@=, then describe and move =exp= forward when ready:
 
-#+begin_src shell
-jj describe -m "exp change"
-jj bookmark set exp -r @
-#+end_src
+    #+begin_src shell
+    jj describe -m "exp change"
+    jj bookmark set exp -r @
+    #+end_src
 
-- /Verification:/ Run =jj log= and confirm =exp= points to =@=.
+    - /Verification:/ Run =jj log= and confirm =exp= points to =@=.
 
 *** Scenario 3: Inject Changes From Another Revision Into =@= (Safe With Immutable Commits)
 :PROPERTIES:
@@ -105,20 +105,20 @@ Use this when you switched to =jj new exp= (or =jj new master=) and want file ch
 
 2. Copy file state from =<rev>= into =@=:
 
-#+begin_src shell
-jj restore --from <rev> --into @
-#+end_src
+   #+begin_src shell
+   jj restore --from <rev> --into @
+   #+end_src
 
-- /Verification:/ Run =jj diff= to confirm the exact file changes from =<rev>= are now in =@=.
+   - /Verification:/ Run =jj diff= to confirm the exact file changes from =<rev>= are now in =@=.
 
-3. [@3] Describe =@= and advance the target bookmark:
+3. Describe =@= and advance the target bookmark:
 
-#+begin_src shell
-jj describe -m "pulled changes from <rev>"
-jj bookmark set exp -r @
-#+end_src
+    #+begin_src shell
+    jj describe -m "pulled changes from <rev>"
+    jj bookmark set exp -r @
+    #+end_src
 
-- /Verification:/ Run =jj log= and confirm the bookmark points to =@= on its own branch line.
+    - /Verification:/ Run =jj log= and confirm the bookmark points to =@= on its own branch line.
 
 *** Scenario 4: Move a Mutable Commit or Stack Onto a New Parent
 :PROPERTIES:

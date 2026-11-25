@@ -1,3 +1,4 @@
+#+title: Configuring Mime Types and Default Applications
 * How to configure mimeapp types and default application settings
 :PROPERTIES:
 :CUSTOM_ID: how-to-configure-mimeapp-types-and-default-application-settings
@@ -38,7 +39,7 @@ xdg.mimeApps = {
 
 --------------
 
-* Create custom desktop apps and modifying existing applications through custom .desltop entries
+* Create custom desktop apps and modifying existing applications through custom .desktop entries
 :PROPERTIES:
 :CUSTOM_ID: create-custom-desktop-apps-and-modifying-existing-applications-through-custom-.desltop-entries
 :END:

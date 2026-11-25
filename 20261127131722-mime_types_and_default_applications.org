@@ -1,0 +1,4 @@
+:PROPERTIES:
+:ID:       96e53f76-9564-4487-8558-c6eefdf6b9c2
+:END:
+#+title: Mime Types and Default Applications

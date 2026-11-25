@@ -1,0 +1,32 @@
+:PROPERTIES:
+:ID:       b74f308d-259f-482b-8eec-bf24a385f593
+:END:
+#+title: 2026-11-28
+
+* Saturday, 28 November 2026
+
+** 00:51 Made Helix force write quit all bind and jjui hx bind :helix:jjui:bind:write:force:quit:integration:
+- Leader x in helix to force write quit all!
+- Shift + h in jjui or H to run hx as a shell command, (integrated helix with jjui instead of integrating jjui with helix).
+
+** 06:41 Just got Obs working fully with obs cmd fixed which key commands :which:key:obs:replay_buffer_pro:replay:buffer:
+- Just fixed obs binds and which key commands not running the actual wrapped binary, (was running unwrapped store binaries without my settings and environment variables, oops) lol
+- Got JJUI launching helix clean and a sick rebuild switch bind so i can rebuild edit and commit rebase all that good shit in one terminal window while i can edit and note take here in the other split tab.
+- What should i do next?
+
+** 08:10 Work on moving Noctalia to a declarative configuration :noctalia:configuration:configure:declaritive:module:todo:
+
+*** TODO Noctalia: Configure a declarative Setup and Live System RAM SWAP CPU GPU stats
+
+** 09:28 Look Into services.kanata: keyboard layer daemon :keyboard:keychron:layers:binds:efficiency:keyboard_layers:map:
+
+*** TODO Check out services.kanata on nixos: Define Keyboard Layers in a Daemon
+
+** 23:01 Setup Kanata Keyboard daemon! :keyboard:kanata:daemons:daemon:keychron:keychord:efficiency:binds:bind:
+
+- YOOOO i setup this sick ass keyboard daemon where it turns normal letters into chords when 2 r pressed at the same time so i can like press f and g at the same time for example like this = and it does a fucking = sign.. lemme check my others, this is rt - oh wow a hyphen nice {} oh wow left { curly brace,,  }
+  that will be sooo helpful omg, left of any of like [ or ' or " '] creates 2 always, cause they always need a pair and puts your cursor between them () oh wow e and r does left parens !!! that's ( er(((((()))))) ) :)
+- ya tho isn't that sick? this is doom emacs my note taking operating system. its actually not even an editor, its what's called an "interactive REPL". its a lisp interpreter, for example.
+- this is actually the repl for nixos, i can load my flake and its an interactive repl and i can interface with my libraries and inputs and get outPaths and do super useful shit, find variables i don't know about, emacs is crazy though, its legit a lisp interpreting interactive REPL, anyway this is the nixos repl
+
+- Assigned to a chord: = - ( { [ < > | \ * & ^

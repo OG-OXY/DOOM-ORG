@@ -1,0 +1,27 @@
+:PROPERTIES:
+:ID:       a074298f-e888-46cb-b106-8166dc8d6a3b
+:END:
+#+title: The 3 Tier Rule: How To Organize Notes
+#+filetags: :org:roam:notes:note:nodes:tags:organization:organize:notetaking:rules:org-mode:org-roam:
+- Creating A /NixOS/ node and =linking every single NixOS daily thought= into it turns its =back-links= into a =useless dumpster fire= within a =month=.
+
+- =Broad topics= should never use =back-links as dumping grounds=.
+
+*** The 3-Tier Rule That Actually Scales
+:PROPERTIES:
+:CUSTOM_ID: the-3-tier-rule-that-actually-scales
+:END:
+1. /Tags (=#+filetags: :nixos:rust:=) for broad domains/: Use tags for wide categories like /:nixos:/, /:rust:/, /:emacs:/, or /:jujutsu:/. Tags let you filter searches without creating fake "catch-all" notes full of noisy back-links.
+2. /Concept/Problem nodes for specific things/: Only create a node when it represents one concrete concept, tool, or problem---like /Jujutsu Multiple Bookmarks/, /NixOS Flake-Parts Architecture/, or /Org-Roam Dailies Filter/. Link to /those/ from your dailies because every backlink on a narrow node is actually relevant.
+3. /Curated Hub (MOC) nodes for big domains/: When you actually want a /NixOS/ overview note, keep it as a manually curated /Map of Content/ where /you/ hand-pick links to your best specific NixOS notes---never a catch-all link target for raw daily dumps.
+
+*** How Both Work Together in Practice
+:PROPERTIES:
+:CUSTOM_ID: how-both-work-together-in-practice
+:END:
+- /In a daily note/: Tag the file or heading with /:nixos:/ when venting or troubleshooting a random Nix error, and only link to a specific node (like /NixOS Flake-Parts/) if you are actively working on that exact architecture.
+- /When searching later/:
+- Need all Nix notes? Filter by the /:nixos:/ tag in /org-roam-node-find/ (tags appear right next to titles in Doom's completion list).
+- Need your cleanest Nix reference guides? Open your curated /NixOS/ hub node, which only links to finished, worthwhile notes.
+
+Want me to show you how to make /#+filetags:/ show up cleanly in your /SPC n r f/ search list so filtering by /:nixos:/ or /:rust:/ works instantly?
