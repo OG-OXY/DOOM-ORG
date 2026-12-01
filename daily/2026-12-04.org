@@ -1,0 +1,16 @@
+:PROPERTIES:
+:ID:       deaced81-f9dd-42f1-8464-30c9a40ec3df
+:END:
+#+title: 2026-12-04
+
+* Friday, 04 December 2026
+
+** 03:57 Added changes to my global session variables :variables:system:wide:session:
+- Set in environment.sessionVariables
+  1. MANGOHUD=0
+  2. PULSE_LATENCY_MSEC = "60";
+
+** 11:07 Rust Learning Project: TUI Disk and Cache Analyzer :rust:learn:learning:project:projects:TUI:tui:disk:cache:tool:
+*** TODO Build A Rust TUI: Disk and Cache Analyzer
+- build your own Rust TUI disk/cache analyzer, walking directories with walkdir or jwalk and
+  feeding the tree into ratatui is a super clean project for your workspace.

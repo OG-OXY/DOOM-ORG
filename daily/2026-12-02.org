@@ -1,0 +1,9 @@
+:PROPERTIES:
+:ID:       32f94503-2fa3-4968-bee2-507900f14fb0
+:END:
+#+title: 2026-12-02
+
+* Wednesday, 02 December 2026
+
+** 00:55 Install Cyberpunk :game:gaming:install:cyberpunk:todo:
+*** TODO Install CyberPunk 2077

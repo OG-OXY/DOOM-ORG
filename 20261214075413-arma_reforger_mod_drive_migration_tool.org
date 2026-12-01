@@ -1,0 +1,101 @@
+:PROPERTIES:
+:ID:       1229afaf-3522-4398-9be6-e362b378d7cf
+:END:
+#+title: Arma Reforger Mod Drive Migration Tool
+#+filetags: :arma:reforger:migration:script:scripts:python:python3:fish:shell:bin:binaries:directory:organization:organize:
+Using the =title_GUID= folder name works---just split on the *last* underscore (=rsplit("_", 1)=), not the first, because mod titles themselves can have underscores.
+
+- /Why =rsplit("_", 1)= matters:/ A folder like =RHS_Status_Quo_5965550F24A0C152= splits cleanly into =RHS_Status_Quo= and =5965550F24A0C152=, whereas =split("_", 1)= would break.
+- /One safety check:/ If a folder does not have a valid hex GUID suffix, skip it instead of archiving it by accident.
+
+#+begin_src shell
+#!/usr/bin/env fish
+
+function sync_reforger_addons
+    if test (count $argv) -lt 3
+        echo "usage: sync_reforger_addons <config.json> <nvme_addons> <hdd_archive> [--dry-run]"
+        return 1
+    end
+
+    set -l config_path $argv[1]
+    set -l nvme_addons $argv[2]
+    set -l hdd_archive $argv[3]
+    set -l dry_run 0
+    if contains -- "--dry-run" $argv
+        set dry_run 1
+    end
+
+    mkdir -p "$nvme_addons" "$hdd_archive"
+
+    set -l active_ids (python3 -c '
+import json, sys
+with open(sys.argv[1], "r", encoding="utf-8") as f:
+    data = json.load(f)
+mods = data.get("game", {}).get("mods", [])
+for m in mods:
+    mid = str(m.get("modId", "")).strip().upper()
+    if mid:
+        print(mid)
+' "$config_path")
+
+    # 1. Promote needed mods from HDD archive -> NVMe
+    for entry in "$hdd_archive"/*
+        test -d "$entry"; or continue
+        set -l name (path basename "$entry")
+        set -l guid (python3 -c '
+import re, sys
+name = sys.argv[1]
+parts = name.rsplit("_", 1)
+cand = parts[-1].upper()
+if re.fullmatch(r"[0-9A-F]{16}", cand):
+    print(cand)
+' "$name")
+        test -n "$guid"; or continue
+
+        if contains -- "$guid" $active_ids
+            set -l dst "$nvme_addons/$name"
+            if not test -e "$dst"
+                if test $dry_run -eq 1
+                    echo "[dry-run] promote: $name"
+                else
+                    mv "$entry" "$dst"
+                end
+            end
+        end
+    end
+
+    # 2. Offload inactive mods from NVMe -> HDD archive
+    for entry in "$nvme_addons"/*
+        test -d "$entry"; or continue
+        set -l name (path basename "$entry")
+        set -l guid (python3 -c '
+import re, sys
+name = sys.argv[1]
+parts = name.rsplit("_", 1)
+cand = parts[-1].upper()
+if re.fullmatch(r"[0-9A-F]{16}", cand):
+    print(cand)
+' "$name")
+        test -n "$guid"; or continue
+
+        if not contains -- "$guid" $active_ids
+            set -l dst "$hdd_archive/$name"
+            if not test -e "$dst"
+                if test $dry_run -eq 1
+                    echo "[dry-run] archive: $name"
+                else
+                    mv "$entry" "$dst"
+                end
+            end
+        end
+    end
+end
+
+sync_reforger_addons $argv
+#+end_src
+
+1. *Save and make the script executable:* Fish shell. Write the script to =~/.local/bin/sync-reforger-addons= and =chmod +x= it. /Verification:/ =sync-reforger-addons= prints usage with exit code 1.
+
+2. *Dry-run first before moving 400 folders:* Fish shell. Run with =--dry-run= against your current =config.json=, NVMe =addons=, and 2TB archive folder. /Verification:/ Check the =promote= and =archive= lines to confirm no active /Overthrow/ / /RHS/ GUIDs are to move.
+
+3. *Run the real sync right before server launch:* Fish shell. Execute without =--dry-run=, then start =ArmaReforgerServer= with =-addonDownloadDir= on the NVMe pool and =-addonTempDir= on the 2TB HDD. /Verification:/ NVMe =addons= holds only the active set, and any missing transitive dependency gets pulled cleanly on boot.

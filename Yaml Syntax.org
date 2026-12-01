@@ -11,5 +11,3 @@ Exactly---you've hit on the distinction between a *map/dictionary* and a
 
 So if a setting only takes one value, it doesn't need a bullet point. It
 only needs a dash when it's part of a multi-item collection!
-
-[[THE WAY]]

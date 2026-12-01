@@ -1,0 +1,63 @@
+:PROPERTIES:
+:ID:       1f7ed3d1-7cc3-4b7b-8bd8-d5652d03d818
+:END:
+#+title: Cyberpunk 2077: Modding Guide
+#+filetags: :modding:games:lutris:cyberpunk:2077:mods:game:setup:guide:steam:gaming:dll:compatability:
+
+* Can you mod cyberpunk 2077 offline?
+Yes---/Cyberpunk 2077/ mods work offline without REDlauncher or any CDPR/GOG/Steam account. REDlauncher is just a GUI wrapper that passes =-modded= to =Cyberpunk2077.exe=, while almost all core modding frameworks (/Cyber Engine Tweaks/, /RED4ext/, /ArchiveXL/, /TweakXL/, /redscript/) hook directly into =bin/x64/Cyberpunk2077.exe= via Windows DLLs.
+
+* How To Mod Cyberpunk 2077
+*** 1. Drop Your Mod Files Into the Game Folder
+:PROPERTIES:
+:CUSTOM_ID: 1-drop-your-mod-files-into-the-game-folder
+:END:
+Extract your mods manually into the root /Cyberpunk 2077/ directory (where =bin/=, =archive/=, =r6/=, and =mods/= live), matching the folder layout inside each mod archive:
+
+- *Archive mods (=.archive=):* Go in =archive/pc/mod/= (or =mods/<ModName>/archives/= for REDmod-packaged mods).
+- *Core frameworks (/Cyber Engine Tweaks/, /RED4ext/, /ArchiveXL/, /TweakXL/, /redscript/):* Extract directly into the game root so their files land inside =bin/x64/=, =red4ext/=, and =r6/=. /(Make sure the mod versions match your FitGirl repack's exact game version---check the version number in the bottom-left corner of the main menu)./
+
+*** 2. Set the Proton DLL Overrides and Launch Arguments
+:PROPERTIES:
+:CUSTOM_ID: 2-set-the-proton-dll-overrides-and-launch-arguments
+:END:
+Because Proton ignores custom DLLs placed next to =Cyberpunk2077.exe= unless told to load them natively, you need =WINEDLLOVERRIDES= plus the =-modded= flag:
+
+- *If launching via Steam (non-Steam game shortcut):*
+- Point /Target/ directly to =.../Cyberpunk 2077/bin/x64/Cyberpunk2077.exe= (skipping =REDprelauncher.exe=).
+- Set /Launch Options/ to:
+
+#+begin_src text
+WINEDLLOVERRIDES="winmm,version=n,b" %command% -modded --launcher-skip -skipStartScreen
+#+end_src
+
+/(Note: =version= loads Cyber Engine Tweaks; =winmm= loads RED4ext---which in turn loads ArchiveXL, TweakXL, Codeware, and Mod Settings)./
+
+- *If launching via Lutris:*
+- Set /Executable/ to =.../Cyberpunk 2077/bin/x64/Cyberpunk2077.exe=.
+- In /Game options/ -> /Arguments/, add:
+
+#+begin_src text
+-modded --launcher-skip -skipStartScreen
+#+end_src
+
+- In /Runner options/ -> /DLL overrides/, add =version= = =n,b= and =winmm= = =n,b= (or add =WINEDLLOVERRIDES=winmm,version=n,b= under /System options/ -> /Environment variables/).
+
+*** 3. Verify the Hooks Loaded
+:PROPERTIES:
+:CUSTOM_ID: 3-verify-the-hooks-loaded
+:END:
+Launch the game once and check these two spots to confirm mods are active without any account connection:
+
+- *Cyber Engine Tweaks:* On first launch, an overlay popup prompts you to bind an overlay hotkey (like =~= or =F1=), and =bin/x64/plugins/cyber_engine_tweaks/cyber_engine_tweaks.log= gets created.
+- *RED4ext:* =red4ext/logs/red4ext.log= appears in your game root with no initialization errors.
+
+That setup works cleanly with mods---because Lutris is what actually launches /Cyberpunk 2077/ behind the Steam shortcut, all mod flags and DLL overrides go inside Lutris rather than Steam.
+
+1. *Extract Mods Into the Cyberpunk Root Directory:* Offline filesystem install. Extract /Cyber Engine Tweaks/, /RED4ext/, /ArchiveXL/, /TweakXL/, /redscript/, and any =.archive= mods directly into your /Cyberpunk 2077/ install folder so they merge into =bin/x64/=, =red4ext/=, =r6/=, and =archive/pc/mod/=. /Verification:/ Confirm =bin/x64/version.dll= (Cyber Engine Tweaks) and =bin/x64/winmm.dll= (RED4ext) exist next to =Cyberpunk2077.exe=.
+
+2. *Point Lutris Directly to Cyberpunk2077.exe:* Skips REDlauncher. Open Lutris on desktop -> right-click /Cyberpunk 2077/ -> /Configure/ -> /Game options/, and set /Executable/ to =.../Cyberpunk 2077/bin/x64/Cyberpunk2077.exe= with /Arguments/ set to =-modded --launcher-skip -skipStartScreen=. /Verification:/ Clicking /Play/ in Lutris bypasses REDlauncher and boots straight to the game intro.
+
+3. *Add DLL Overrides and Minimize Behavior in Lutris:* Loads native mod hooks in Gamescope. In the same Lutris /Configure/ window, go to /Runner options/ -> /DLL overrides/ and add =version= = =n,b= and =winmm= = =n,b=. Under /System options/, make sure to enable Minimize Lutris when launching a game so Gamescope focuses the game window instead of Lutris. /Verification:/ Save the Lutris config, launch the /Cyberpunk 2077/ shortcut inside your standalone Steam Gamescope session, and confirm the Cyber Engine Tweaks hotkey prompt appears on first load and =red4ext/logs/red4ext.log=.
+
+Since your Lutris Steam shortcut points to =/run/current-system/sw/bin/lutris= (or your Lutris wrapper), you will not need to recreate the Steam shortcut when adding or updating mods later---just drop files into the game folder and launch from Gamescope.

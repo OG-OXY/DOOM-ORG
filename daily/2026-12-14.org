@@ -1,0 +1,12 @@
+:PROPERTIES:
+:ID:       ef9d2bbc-8a92-4763-b864-083fdbfa8d57
+:END:
+#+title: 2026-12-14
+
+* Monday, 14 December 2026
+
+** 07:45 Arma Reforger Server Migration :gaming:arma:reforger:server:migration:
+*** TODO Install Arma Reforger Server Properly
+**** TODO [#1] Create Scripts & Server Setup Properly
+**** TODO [#2] Assign Servers Addon Dir as Source of Truth, Move Addons to its Addon Directory
+**** TODO [#3] Make Game and Arma Tools Able to Find Addons Living in Server Directory

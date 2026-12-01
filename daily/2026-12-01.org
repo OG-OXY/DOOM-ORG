@@ -1,0 +1,10 @@
+:PROPERTIES:
+:ID:       1eccdd5d-d724-4e83-9adb-f8b45473f0ab
+:END:
+#+title: 2026-12-01
+
+* Tuesday, 01 December 2026
+
+** 19:11 Stalker 2, EFT, KCD2: Downloaded and Installed :working:games:gaming:KCD2:EFT:STALKER:2:lutris:steam:setup:
+- Managed to get all these games downloaded and installed, working and added to steam just like i wanted to.
+*** TODO Get pkgs.gamma-launcher and install stalker gamma.

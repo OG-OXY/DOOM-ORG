@@ -1,0 +1,11 @@
+:PROPERTIES:
+:ID:       629a3514-8f19-4590-85bd-e19763376259
+:END:
+#+title: 2026-11-30
+
+* Monday, 30 November 2026
+
+** 05:44 Figure out a way to get Tarkov working :tarkov:working:game:troubleshoot:
+
+*** TODO Figure out how to fix tarkov, or install windows 11 on 450 GB drive for games like tarkov
+*** TODO Install Stalker Gamma with gamma-launcher on nixpkgs, and stalker 2 from FitGirl repacks: add non steam game, click play when installers finished change path to game executable instead of setup/installer executable

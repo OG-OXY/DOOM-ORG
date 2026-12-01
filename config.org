@@ -1,0 +1,187 @@
+#+title: Doom: Config
+#+PROPERTY: header-args:elisp :tangle config.el :comments link
+* Append System & Exec Paths + Lisp
+#+begin_src elisp :comments no
+;;; -*- lexical-binding: t; -*-
+(setenv "PATH" (concat (getenv "PATH") ":/run/current-system/sw/bin:/run/current-system/sw/sbin:/run/current-system/sw/lib:/run/current-system/sw/share:/run/current-system/sw/etc:"))
+(setq exec-path (append exec-path '("/run/current-system/sw/bin")))
+(let ((default-directory (expand-file-name "lisp" doom-user-dir)))
+   (when (file-directory-p default-directory)
+     (add-to-list 'load-path default-directory)
+     (normal-top-level-add-subdirs-to-load-path)))
+#+end_src
+
+* Global Set Variables
+#+begin_src elisp
+(setq org-directory "~/Documents/ORG/")
+#+end_src
+
+* Required Files
+#+begin_src elisp
+(require 'ty-org-templates)
+#+end_src
+
+* Undo
+#+begin_src elisp
+(after! undo-fu-session
+  (setq undo-fu-session-file-limit 1000
+        undo-fu-session-compression 'zlib))
+#+end_src
+
+* Corfu
+#+begin_src elisp
+(after! corfu
+  (setq corfu-auto t
+        corfu-auto-prefix 2
+        corfu-auto-delay 0.1))
+#+end_src
+
+* Which-Key
+#+begin_src elisp
+(after! which-key
+  (setq which-key-idle-delay 0.05
+        which-key-popup-type 'side-window
+        which-key-side-window-location 'bottom
+        which-key-max-display-columns nil
+        which-key-side-window-max-height 0.5))
+#+end_src
+
+* Dired
+#+begin_src elisp
+(after! dired
+  (require 'dired-aux))
+(map! :leader
+      :prefix "f"
+      :desc "Find Directory" "d" #'dired)
+#+end_src
+
+* Org
+#+begin_src elisp
+(after! org
+  (setq org-agenda-files (list
+        (expand-file-name "journal" org-directory)
+        (expand-file-name "inbox.org" org-directory)
+        (expand-file-name "todo.org" org-directory)
+        (expand-file-name "daily" org-directory))
+        +org-capture-journal-file
+        (expand-file-name "journal/journal.org" org-directory)
+        org-src-fontify-natively t
+        org-src-tab-acts-natively t
+        org-src-preserve-indentation t
+        org-cycle-hide-drawer-startup t
+        org-hide-leading-stars t
+        org-hide-emphasis-markers t
+        org-pretty-entities t
+        org-startup-indented t
+        org-startup-folded 'content
+        org-element-use-cache t
+        font-lock-maximum-decoration t
+        org-ellipsis " ▾"
+        org-return-follows-link t
+        org-startup-with-inline-images t
+        image-use-external-converter t
+        image-converter 'chafa
+        browse-url-browser-function 'browse-url-xdg-open
+        org-tag-alist '(("nixos" . ?n)
+                        ("fish" . ?s)
+                        ("nushell" . ?u)
+                        ("emacs" . ?e)
+                        ("org" . ?o)
+                        ("helix" . ?h)
+                        ("functions" . ?f)
+                        ("scripts" . ?b)
+                        ("debug" . ?d))))
+#+end_src
+
+*** Org-Appear
+#+begin_src elisp
+(after! org-appear
+  (setq org-appear-auto-emphasis t
+        org-appear-autolinks t
+        org-appear-autosubmarkers t))
+#+end_src
+
+*** Org-Modern
+#+begin_src elisp
+(after! org-modern
+  (setq org-modern-table t
+        org-modern-block t
+        org-modern-todo t
+        org-modern-tag t
+        org-modern-star 'fold
+        org-modern-fold-stars '(("◉" . "○") ;;●○
+                                ("◉" . "○") ;;◆◇
+                                ("◉" . "○") ;;■□
+                                ("◉" . "○") ;;▸▾
+                                ("◉" . "○")
+                                ("◉" . "○"))
+        org-modern-list '((?- . "•") ;; 
+                          (?+ . "➤")
+                          (?* . "✸"))))
+#+end_src
+
+** Org-Journal
+#+begin_src elisp
+(after! org-journal
+  (setq org-journal-dir (expand-file-name "journal" org-directory)
+        org-journal-file-format "%Y-%m-%d.org"
+        org-journal-date-format "%A, %m/%d/%Y"))
+#+end_src
+
+** Roam
+#+begin_src elisp
+(after! org-roam
+  (setq org-roam-directory "~/Documents/ORG/"
+        org-roam-dailies-directory "daily/"))
+#+end_src
+
+* Majutsu
+#+begin_src elisp
+(use-package! majutsu
+  :after magit
+  :init
+  (map! :leader
+	(:prefix ("g" . "jujutsu")
+        :desc "Jujutsu status" "g" #'majutsu))
+  :config
+  (setq majutsu-display-functions '((status . switch-to-buffer))))
+#+end_src
+
+* Ispell
+#+begin_src elisp
+(after! ispell
+  (setq ispell-program-name "hunspell"
+        ispell-dictionary "en_US"
+        text-mode-ispell-word-completion nil))
+#+end_src
+
+* Apheleia
+#+begin_src elisp
+(after! apheleia
+  (add-to-list 'apheleia-inhibit-functions
+               (lambda () (derived-mode-p 'nix-mode))))
+#+end_src
+
+* Elfeed
+#+begin_src elisp
+(after! elfeed
+  (setq rmh-elfeed-org-files (list
+        (expand-file-name "elfeed/elfeed.org" org-directory))))
+#+end_src
+
+* GUI + TUI
+#+begin_src elisp
+(when (display-graphic-p)
+  (custom-set-faces!
+    '(org-level-1 :weight bold :height 1.5)
+    '(org-level-2 :weight bold :height 1.35)
+    '(org-level-3 :weight bold :height 1.2)
+    '(org-level-4 :weight bold :height 1.05)))
+
+(after! image-roll
+  (when (display-graphic-p)
+    (global-image-roll-mode 1)))
+
+(unless (display-graphic-p)
+  (setq tooltip-use-echo-area t))
+#+end_src

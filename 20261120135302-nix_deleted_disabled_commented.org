@@ -11,6 +11,23 @@
 "secretspec/config.toml".source = config.lib.file.mkOutOfStoreSymlink "/home/ty/NixOS/Config/Secretspec/config.toml";
 #+end_src
 
+** fish.nix
+*** interactiveShellInit
+**** Hooks, Inits, and Sources
+#+begin_src nix
+interactiveshellinit = ''
+  if type -q direnv
+      ${lib.getExe pkgs.direnv} hook fish | source
+  end
+
+  #Not Needed with home manager integrations
+  ${pkgs.starship}/bin/starship init fish | source
+  ${pkgs.zoxide}/bin/zoxide init fish --cmd cd | source
+  #Not how this works. look into atuin-fish-config.fish (whats actually used)
+  ${pkgs.atuin}/bin/atuin init fish | source
+'';
+#+end_src
+
 * Doom Emacs
 ** =nixosModules=
 *** doom.nix

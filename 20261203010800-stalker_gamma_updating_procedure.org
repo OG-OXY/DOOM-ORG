@@ -1,0 +1,37 @@
+:PROPERTIES:
+:ID:       29f69c5e-68c7-49c0-9d22-44a14dd88481
+:END:
+#+title: STALKER GAMMA: Updating Procedure
+#+filetags: :stalker:gamma:anomaly:update:updating:procedure:games:gaming:guide:
+* Updating Gamma
+Running a G.A.M.M.A. update resets your modlist, engine settings, and mod settings to clear out broken state---so saving a snapshot beforehand keeps your personal setup intact.
+
+*** Exact Files and Paths to Save
+:PROPERTIES:
+:CUSTOM_ID: exact-files-and-paths-to-save
+:END:
+- Engine & Keybind Settings: =~/Games/ANOMALY/appdata/user.ltx= holds your resolution, FOV, graphics options, and keybinds.
+- Save Games (if you have any): =~/Games/ANOMALY/appdata/savedgames= (or =~/Games/GAMMA/overwrite/appdata/savedgames= if MO2 redirected output there) stores your save files.
+- MO2 Profile (Mod Toggles & Load Order): Inside Mod Organizer 2's profile dropdown, create a copied profile (for example, =G.A.M.M.A. Custom=) rather than editing the default =G.A.M.M.A.= profile directly; on disk, profiles live under =~/Games/GAMMA/profiles/=.
+- MCM Settings (In-Game Mod Configs): In Mod Organizer 2, locate =G.A.M.M.A. MCM values - Rename to keep your personal changes= and rename it (for example, =MCM Backup=) so the updater does not overwrite your custom MCM values.
+
+*** How to Back Up Before Updating
+:PROPERTIES:
+:CUSTOM_ID: how-to-back-up-before-updating
+:END:
+1. Create a Copied Profile and Rename the MCM Mod: In Mod Organizer 2. Open the Profile dropdown in Mod Organizer 2, choose *Manage...*, copy the =G.A.M.M.A.= profile to a custom name, and select your new copy. Next, find =G.A.M.M.A. MCM values - Rename to keep your personal changes= in the mod list, rename it (such as =MCM Backup=), and keep it enabled. /Verification:/ Your copied profile appears in the MO2 profile selector, and your renamed MCM entry shows up in the left mod list.
+
+2. Copy user.ltx and Saves to a Backup Folder: In Fish shell. Run a backup command in Fish to copy =user.ltx= and any save files into a safe backup directory outside =~/Games=:
+
+    #+begin_src shell
+    set -l bak "$HOME/gamma-backup-(date +%Y%m%d)"
+    mkdir -p "$bak"
+    cp "$HOME/Games/ANOMALY/appdata/user.ltx" "$bak/"
+    test -d "$HOME/Games/ANOMALY/appdata/savedgames"; and cp -r "$HOME/Games/ANOMALY/appdata/savedgames" "$bak/"
+    #+end_src
+
+    /Verification:/ =ls -la $bak= lists =user.ltx= (and =savedgames= if present).
+
+3. Restore Your Settings and Re-Enable Your Backup Mod: After running the updater. After updating, copy =user.ltx= (and =savedgames=) back into =~/Games/ANOMALY/appdata/=. In Mod Organizer 2, switch back to your custom profile, find your renamed MCM backup mod (often near the bottom of the list), enable it, and disable the fresh default =G.A.M.M.A. MCM values - Rename to keep your personal changes= entry. /Verification:/ Launching G.A.M.M.A. loads your custom keybinds/video settings, active profile toggles, and custom MCM sliders.
+
+/(Note: After a *major* G.A.M.M.A. version update rather than a minor patch/hotfix, old profile/MCM snapshots can conflict with new addons---creating a fresh profile and MCM backup off the updated base is usually cleaner on major jumps.)/
