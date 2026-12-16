@@ -7,7 +7,7 @@ service loads.
    =~/.local/bin/nirinit-sanitize.fish= that reads active connectors
    from =/sys/class/drm/= and updates the JSON file:
 
-#+begin_src shell
+#+begin_src fish
 #!/usr/bin/env fish
 set -l session_file "$HOME/.local/share/nirinit/session.json"
 if not test -f $session_file; exit 0; end

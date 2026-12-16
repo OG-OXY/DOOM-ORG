@@ -1,0 +1,147 @@
+:PROPERTIES:
+:ID:       d5b51a23-ac23-4ba4-8a75-a176dbe2ee56
+:END:
+#+title: DzLinux: Updating GitFetchUrl Pinned Nix Files Automatically
+#+filetags: :nix:fish:helper:script:function:updating:nixos:dzlinux:fetchurl:fetchfromgithub:gitfetchurl:git:version:vc:pinned:packages:sha256:hash:convert:
+
+* A Script to Automate Updates on NixOS for Packages Fetched with Git or by Url (Version or Hash Pinned Packages)
+Here is the complete, self-contained guide from start to finish using your exact prefetch command and a =.json= file so =dzlinux= works now and updates cleanly on demand.
+
+- Store =version=, =url=, and =sha256= in a =.json= file so =import-tree= ignores it automatically.
+- Keep =dzlinux.json= tracked in Git or Jujutsu (=jj=) so pure flake evaluation can read it.
+- Run one Fish script whenever you want to fetch the latest release and update the JSON file, then run =nup=.
+
+1. *Create ~/Scripts/update-dzlinux.fish:* Fish script. Save the complete Fish script below to =~/Scripts/update-dzlinux.fish= and make it executable with =chmod +x ~/Scripts/update-dzlinux.fish=. /Verification:/ Running =fish ~/Scripts/update-dzlinux.fish= prints the resolved =URL=, =Version=, and =SHA256= and writes =dzlinux.json=.
+
+2. *Create the complete dzlinux.nix module:* NixOS module. Save the complete =dzlinux.nix= module below in your =import-tree= modules directory and keep =dzlinux.json= next to it (tracked in =jj=). /Verification:/ =nix flake check= or =nh= evaluates with no missing attribute or JSON errors.
+
+3. *Run the updater and switch NixOS:* Fish shell. Run =fish ~/Scripts/update-dzlinux.fish= to populate =dzlinux.json=, then run =nup= to build and activate =dzlinux=. /Verification:/ =which dzlinux= prints a =/nix/store/.../bin/dzlinux= path and =dzlinux= launches.
+
+*** Complete Fish Updater Script (=~/Scripts/update-dzlinux.fish=)
+:PROPERTIES:
+:CUSTOM_ID: complete-fish-updater-script-scriptsupdate-dzlinuxfish
+:END:
+#+begin_src fish
+set -l api_url "https://api.github.com/repos/dawiisss/DzLinux/releases/latest"
+set -l out_json "/home/ty/NixOS/Modules/Features/dzlinux/dzlinux.json"
+set -l out_dir (path dirname $out_json)
+
+mkdir -p $out_dir
+
+set -l release_json (curl -sSfL $api_url)
+or begin
+    echo "Failed to fetch latest release from GitHub API" >&2
+    exit 1
+end
+
+set -l url (printf '%s\n' $release_json \
+    | grep -oE 'https://[^"]*\.AppImage' \
+    | head -n 1)
+
+if test -z "$url"
+    echo "No .AppImage asset found in latest release" >&2
+    exit 1
+end
+
+set -l version (printf '%s\n' $release_json \
+    | grep -oE '"tag_name"\s*:\s*"[^"]+"' \
+    | head -n 1 \
+    | string replace -r '.*"([^"]+)".*' '$1')
+
+if test -z "$version"
+    echo "Failed to parse tag_name from release metadata" >&2
+    exit 1
+end
+
+set -l store_path (nix-prefetch-url $url)
+or begin
+    echo "nix-prefetch-url failed for $url" >&2
+    exit 1
+end
+
+set -l hash (nix hash convert --hash-algo sha256 $store_path)
+or begin
+    echo "nix hash convert failed for $store_path" >&2
+    exit 1
+end
+
+printf '{\n  "version": "%s",\n  "url": "%s",\n  "sha256": "%s"\n}\n' \
+    $version $url $hash > $out_json
+
+echo "URL: $url"
+echo "Version: $version"
+echo "SHA256: $hash"
+echo "Wrote $out_json"
+#+end_src
+
+*** Complete NixOS Module (=Modules/Features/dzlinux/dzlinux.nix=)
+:PROPERTIES:
+:CUSTOM_ID: complete-nixos-module-modulesfeaturesdzlinuxdzlinuxnix
+:END:
+#+begin_src nix
+{
+  ...
+}:
+{
+  flake.nixosModules.dzlinux = { pkgs, ... }:
+  let
+    meta = builtins.fromJSON (builtins.readFile ./dzlinux.json);
+
+    dzlinux = pkgs.appimageTools.wrapType2 {
+      pname = "dzlinux";
+      version = meta.version;
+
+      src = pkgs.fetchurl {
+        inherit (meta) url sha256;
+      };
+
+      extraPkgs = p: with p; [
+        gtk3
+        glib
+        nss
+        nspr
+        dbus
+        atk
+        cups
+        libdrm
+        mesa
+        libxkbcommon
+        pango
+        cairo
+        alsa-lib
+        libX11
+        libXcomposite
+        libXdamage
+        libXext
+        libXfixes
+        libXrandr
+        libxcb
+      ];
+
+      meta = {
+        description = "DayZ server browser and mod manager for Linux";
+        homepage = "https://github.com/dawiisss/DzLinux";
+        mainProgram = "dzlinux";
+        platforms = pkgs.lib.platforms.linux;
+      };
+    };
+  in
+  {
+    environment.systemPackages = [ dzlinux ];
+  };
+}
+#+end_src
+
+*** Initial =dzlinux.json= Template (=Modules/Features/dzlinux/dzlinux.json=)
+:PROPERTIES:
+:CUSTOM_ID: initial-dzlinuxjson-template-modulesfeaturesdzlinuxdzlinuxjson
+:END:
+#+begin_src json
+{
+  "version": "v2.1.4",
+  "url": "https://github.com/dawiisss/DzLinux/releases/download/v2.1.4/DzLinux-2.1.4.AppImage",
+  "sha256": "sha256-Uypid5M9qZgmCcxUeA3M5VxhpCXpWrzeGnqEhbwBel4="
+}
+#+end_src
+
+- When a new /DzLinux/ release drops later, run =fish ~/Scripts/update-dzlinux.fish= and then run =nup=---no =.nix= edits or manual hash hunting required.

@@ -21,7 +21,7 @@ fails, then you should change it to =&&=.
 
 Here is the exact command updated with =&&= for Fish:
 
-#+begin_src shell
+#+begin_src fish
 sudo nohup fish -c "nh os switch --update && systemctl poweroff" &
 #+end_src
 

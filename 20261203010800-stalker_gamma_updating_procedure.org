@@ -23,7 +23,7 @@ Running a G.A.M.M.A. update resets your modlist, engine settings, and mod settin
 
 2. Copy user.ltx and Saves to a Backup Folder: In Fish shell. Run a backup command in Fish to copy =user.ltx= and any save files into a safe backup directory outside =~/Games=:
 
-    #+begin_src shell
+    #+begin_src fish
     set -l bak "$HOME/gamma-backup-(date +%Y%m%d)"
     mkdir -p "$bak"
     cp "$HOME/Games/ANOMALY/appdata/user.ltx" "$bak/"

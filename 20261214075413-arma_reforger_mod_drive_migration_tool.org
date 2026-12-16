@@ -8,7 +8,7 @@ Using the =title_GUID= folder name works---just split on the *last* underscore (
 - /Why =rsplit("_", 1)= matters:/ A folder like =RHS_Status_Quo_5965550F24A0C152= splits cleanly into =RHS_Status_Quo= and =5965550F24A0C152=, whereas =split("_", 1)= would break.
 - /One safety check:/ If a folder does not have a valid hex GUID suffix, skip it instead of archiving it by accident.
 
-#+begin_src shell
+#+begin_src fish
 #!/usr/bin/env fish
 
 function sync_reforger_addons

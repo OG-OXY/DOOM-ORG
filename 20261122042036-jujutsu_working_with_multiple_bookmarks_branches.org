@@ -58,7 +58,7 @@
 1. Edit files freely in =@=.
 2. Seal and push using your workflow:
 
-    #+begin_src shell
+    #+begin_src fish
     jj describe -m "your summary"
     jj bookmark set master -r @
     jj git push --bookmark master
@@ -68,7 +68,7 @@
 
 3. Open a fresh child working copy when ready for the next block of edits:
 
-    #+begin_src shell
+    #+begin_src fish
     jj new @
     #+end_src
 
@@ -80,7 +80,7 @@
 :END:
 1. Start a new working copy directly on =exp=:
 
-    #+begin_src shell
+    #+begin_src fish
     jj new exp
     #+end_src
 
@@ -88,7 +88,7 @@
 
 2. Edit files in =@=, then describe and move =exp= forward when ready:
 
-    #+begin_src shell
+    #+begin_src fish
     jj describe -m "exp change"
     jj bookmark set exp -r @
     #+end_src
@@ -105,7 +105,7 @@ Use this when you switched to =jj new exp= (or =jj new master=) and want file ch
 
 2. Copy file state from =<rev>= into =@=:
 
-   #+begin_src shell
+   #+begin_src fish
    jj restore --from <rev> --into @
    #+end_src
 
@@ -113,7 +113,7 @@ Use this when you switched to =jj new exp= (or =jj new master=) and want file ch
 
 3. Describe =@= and advance the target bookmark:
 
-    #+begin_src shell
+    #+begin_src fish
     jj describe -m "pulled changes from <rev>"
     jj bookmark set exp -r @
     #+end_src
@@ -128,7 +128,7 @@ Only use this when the target revisions are mutable (not blocked by immutability
 
 1. Move =<source>= and its descendants onto =<dest>=:
 
-#+begin_src shell
+#+begin_src fish
 jj rebase -s <source> -d <dest>
 #+end_src
 

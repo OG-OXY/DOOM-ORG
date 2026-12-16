@@ -1,0 +1,64 @@
+:PROPERTIES:
+:ID:       4120b5cc-fb63-4323-8329-7f241981b303
+:END:
+#+title: Libexec: Keeping Binaries out of PATH and Shell Completion
+#+filetags: :nix:fish:shell:completion:libexec:path:clean:helper:function:functions:script:scripts:scripting:
+Yeah, =libexec= is the cleanest Nix pattern for helper scripts you never want polluting tab-completion or =PATH=.
+
+- /fish.nix/
+
+#+begin_src nix
+{
+  flake.nixosModules.fish = { pkgs, ... }:
+  let
+    cfgDir = "/home/ty/HDD/armaR/configs";
+
+    arsyncLibexec = pkgs.runCommand "arsync-libexec" {} ''
+      mkdir -p $out/libexec
+      cp ${./.fish/arsync.py} $out/libexec/arsync.py
+      chmod +x $out/libexec/arsync.py
+    '';
+
+    arsyncBin = pkgs.writers.writeFishBin "arsync" ''
+      set -l arsync_py "${arsyncLibexec}/libexec/arsync.py"
+      ${builtins.readFile ./.fish/arsync.fish}
+    '';
+
+    arserverBin = pkgs.writers.writeFishBin "arserver"
+      (builtins.readFile ./.fish/arserver.fish);
+  in
+  {
+    programs.fish = {
+      enable = true;
+      interactiveShellInit = ''
+        complete -c arserver -f -a '(basename -s .json "${cfgDir}"/*.json 2>/dev/null)'
+        complete -c arserver -l no-update -d 'Skip steamcmd app_update'
+        complete -c arserver -l dry-sync -d 'Preview mod sync without moving files'
+
+        complete -c arsync -f -a '(basename -s .json "${cfgDir}"/*.json 2>/dev/null)'
+        complete -c arsync -l dry-run -d 'Preview mod sync without moving files'
+        complete -c arsync -s h -l help -d 'Show usage'
+      '';
+    };
+    environment.systemPackages = [
+      pkgs.steamcmd
+      pkgs.python3
+      arsyncLibexec
+      arsyncBin
+      arserverBin
+    ];
+  };
+}
+#+end_src
+
+- /.fish/arsync.fish/ (only change the bottom =exec= line; keep the top =set -l arsync_py= in =fish.nix= or set a fallback if testing outside Nix)
+
+#+begin_src fish
+if not set -q arsync_py
+    set -l arsync_py (dirname (status filename))/arsync.py
+end
+
+exec python3 "$arsync_py" "$cfg_path" "$nvme_addons" "$hdd_archive" "$dry_run"
+#+end_src
+
+- /Verification:/ After rebuild, =which -a arsync arserver= shows only those two, and =ls /nix/store/*-arsync-libexec/libexec/arsync.py= confirms the helper lives in =libexec=.

@@ -4,7 +4,7 @@
 #+title: Scratch
 
 * <2026-11-12 Thu> 
-** TODO Figure out wether starships startship-nushell-config.nu handles its init and bind setup stuff for helix-mode in nushell
+** TODO Figure out wether starships starship-nushell-config.nu handles its init and bind setup stuff for helix-mode in nushell
 *** TODO Check if Atuin has a helix =keymap-mode= in home manager and if that matters for its binds and nushell or wether that just effects how atuin behaves
  * For helix-mode in nushell
 
@@ -2147,7 +2147,7 @@ directory structures straight into Org mode.
 - Two useful commands for querying Systemd Sockets and socket names with
   =pgrep= and =ls= on the =$XDG_RUNTIME_DIR= variable.
 
-#+begin_src shell
+#+begin_src fish
 pgrep -af emacs
 
 ls -la $XDG_RUNTIME_DIR/emacs

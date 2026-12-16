@@ -83,7 +83,7 @@ is reproducible.
 :PROPERTIES:
 :CUSTOM_ID: quick-start-commands-nixos-friendly
 :END:
-#+begin_src sh
+#+begin_src fish
 # Ollama
 curl -fsSL https://ollama.com/install.sh | sh
 ollama pull qwen3-coder:30b   # or qwen3.6 / whatever fits your VRAM

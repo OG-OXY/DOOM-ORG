@@ -2,7 +2,7 @@
 :PROPERTIES:
 :CUSTOM_ID: run-the-command
 :END:
-#+begin_src shell
+#+begin_src fish
 nix-store -q -R $(which emacs) | grep doom
 #+end_src
 

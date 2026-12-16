@@ -206,7 +206,7 @@ It explicitly imports your working legacy host, while letting
 3. *VM Iteration*: Test the dendritic host at any time while keeping
    your daily driver running:
 
-#+begin_src sh
+#+begin_src fish
 nix build .#nixosConfigurations.dendritic.config.system.build.vm
 ./result/bin/run-dendritic-vm
 #+end_src
@@ -398,7 +398,7 @@ wrap your =flake.nix= like this:
 1. *Keep Your Workstation Updating*: Whenever you edit =./config.nix= or
    do daily system rebuilds on your host, run:
 
-#+begin_src sh
+#+begin_src fish
 sudo nixos-rebuild switch --flake .#nixos
 #+end_src
 
@@ -410,7 +410,7 @@ sudo nixos-rebuild switch --flake .#nixos
    dendritic setup without altering your bare-metal system or risking
    black screens/boot issues:
 
-#+begin_src sh
+#+begin_src fish
 nix build .#nixosConfigurations.dendritic.config.system.build.vm
 ./result/bin/run-dendritic-vm
 #+end_src
@@ -420,7 +420,7 @@ nix build .#nixosConfigurations.dendritic.config.system.build.vm
    dendritic VM boot tests cleanly, promote the new configuration to
    your primary host:
 
-#+begin_src sh
+#+begin_src fish
 sudo nixos-rebuild switch --flake .#dendritic
 #+end_src
 
