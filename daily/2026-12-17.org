@@ -1,0 +1,32 @@
+:PROPERTIES:
+:ID:       1b1121c2-74e1-46d2-b0dd-e52f53e7e004
+:END:
+#+title: 2026-12-17
+
+* Thursday, 17 December 2026
+
+** 11:06 Just logged on :time:start:login:clock_in:
+*** Brainstorming: What should i do?
+1. Modding
+   A. Look into modding in general
+      - Tools i need?
+      - Game to mod?
+        - Arma Reforger
+        - Dayz
+        - Ground Branch
+        - Squad
+2. Scripting
+   - Python
+   - Fish
+   - Nushell
+3. Graphic Design
+   1. Pick a program
+      A. Available options?
+         Make a list of programs below:
+         - Blender
+         - Photoshop
+         - GIMP
+      B. Pros and Cons
+         - Weight pros and cons of options
+      C. Make a decision
+   2. How to make prefabs/game assets (.et in arma)

@@ -1,0 +1,12 @@
+:PROPERTIES:
+:ID:       3aa8b738-a2f6-4d68-a108-f89b706e81df
+:END:
+#+title: 2026-12-16
+
+* Wednesday, 16 December 2026
+
+** 12:47 What to do now? arma reforger modding? :modding:arma:cpp:
+- Kinda want to learn how to mod Arma Reforger, it would also teach me C++
+
+** 15:25 arsync fish script :fish:scripts:arma:reforger:arserver:
+*** TODO Figure out why arsync didn't move mods or why duplicates of mods got created for arma reforger
